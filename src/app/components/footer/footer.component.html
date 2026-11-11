@@ -1,7 +1,7 @@
-<footer class="bg-black py-6 border-t border-[#d4af37]/30 relative z-10">
-  <div class="max-w-7xl mx-auto px-4 text-center">
+<footer class="relative z-10 border-t border-gold/15 bg-black py-10">
+  <div class="mx-auto max-w-3xl px-6 text-center">
     <!-- ArtStation Link -->
-    <div class="mb-4">
+    <div class="mb-5">
       <a
         href="https://www.artstation.com/wlop"
         target="_blank"
@@ -9,7 +9,17 @@
         class="artstation-link"
         aria-label="Ver perfil de ArtStation"
       >
-        <i class="fab fa-artstation"></i>
+        <svg
+          class="h-6 w-6 transition-opacity duration-300 hover:opacity-100"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 17.723l2.027 3.505h.001a2.424 2.424 0 0 0 2.164 1.333h13.457l-2.792-4.838H0zm24 .025c0-.484-.143-.935-.388-1.314L15.728 2.728a2.424 2.424 0 0 0-2.142-1.289H9.419L21.598 22.54l1.92-3.325c.378-.637.482-.919.482-1.467zm-11.129-3.462L7.428 4.858l-5.444 9.428h10.887z"
+          />
+        </svg>
       </a>
     </div>
 
@@ -20,10 +30,6 @@
       provecho de este sitio.
     </p>
 
-    <div class="footer-copyright">
-      <span>©</span>
-      <span>{{ currentYear }}</span>
-      <span>WLOP</span>
-    </div>
+    <p class="footer-copyright">© {{ currentYear }} WLOP</p>
   </div>
 </footer>

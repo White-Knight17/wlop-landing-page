@@ -1,12 +1,11 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormErrors } from '../../interfaces/form-validation.interface';
 
 @Component({
   selector: 'app-contacto',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './contacto.component.html',
   styleUrl: './contacto.component.css',
 })
@@ -18,6 +17,11 @@ export class ContactoComponent {
   };
 
   errors: FormErrors[] = [];
+
+  /** Message for a specific field, so each input shows its own error. */
+  errorFor(field: string): string | null {
+    return this.errors.find((e) => e.field === field)?.message ?? null;
+  }
 
   onSubmit() {
     this.errors = [];

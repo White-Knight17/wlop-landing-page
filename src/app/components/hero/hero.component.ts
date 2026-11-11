@@ -60,7 +60,7 @@ export class HeroComponent implements OnDestroy {
   }
 
   private initParticles() {
-    this.canvas = this.canvasRef()?.nativeElement;
+    this.canvas = this.canvasRef()?.nativeElement ?? null;
     if (!this.canvas) return;
 
     this.ctx = this.canvas.getContext('2d');
