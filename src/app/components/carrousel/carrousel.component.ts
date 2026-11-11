@@ -9,8 +9,14 @@ import {
 
 /**
  * Gallery: skewed thumbnails in a responsive grid (2 → 3 → 4 columns)
- * and a single full-screen modal shared by every viewport size.
- * Keyboard: Escape closes, ←/→ navigate, Tab cycles inside the dialog.
+ * opening a carousel-style lightbox.
+ *
+ * The dialog is a real track: all slides coexist and the strip
+ * translates physically, so the outgoing image is visible while the
+ * next one enters (no enter-only "teleport" animation).
+ * Mouse/touch drag on the viewport, arrows + ←/→ keys on desktop,
+ * Escape closes, Tab cycles inside the dialog. Navigation is clamped
+ * at the ends — no wrap-around sweep across the whole strip.
  */
 @Component({
   selector: 'app-carrousel',
@@ -21,7 +27,10 @@ export class CarrouselComponent {
   hoveredIndex = signal<number | null>(null);
   modalOpen = signal(false);
   modalImageIndex = signal(0);
-  slideDirection = signal<'left' | 'right' | null>(null);
+  dragging = signal(false);
+  dragX = signal(0);
+  private pointerId: number | null = null;
+  private startX = 0;
   private previouslyFocused: HTMLElement | null = null;
 
   closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
@@ -50,6 +59,7 @@ export class CarrouselComponent {
   openModal(index: number) {
     this.previouslyFocused = document.activeElement as HTMLElement;
     this.modalImageIndex.set(index);
+    this.dragX.set(0);
     this.modalOpen.set(true);
   }
 
@@ -63,19 +73,56 @@ export class CarrouselComponent {
   }
 
   prevImage() {
-    if (this.slideDirection() !== null) return;
-    this.slideDirection.set('left');
-    const newIndex = this.modalImageIndex() - 1;
-    this.modalImageIndex.set(newIndex < 0 ? this.images.length - 1 : newIndex);
-    setTimeout(() => this.slideDirection.set(null), 400);
+    if (this.modalImageIndex() > 0) {
+      this.modalImageIndex.update((i) => i - 1);
+    }
   }
 
   nextImage() {
-    if (this.slideDirection() !== null) return;
-    this.slideDirection.set('right');
-    const newIndex = this.modalImageIndex() + 1;
-    this.modalImageIndex.set(newIndex >= this.images.length ? 0 : newIndex);
-    setTimeout(() => this.slideDirection.set(null), 400);
+    if (this.modalImageIndex() < this.images.length - 1) {
+      this.modalImageIndex.update((i) => i + 1);
+    }
+  }
+
+  /* ─── Drag / swipe navigation ─── */
+
+  onPointerDown(event: PointerEvent) {
+    this.pointerId = event.pointerId;
+    this.startX = event.clientX;
+    this.dragging.set(true);
+    try {
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is best-effort; drag still works over the viewport.
+    }
+  }
+
+  onPointerMove(event: PointerEvent) {
+    if (!this.dragging() || event.pointerId !== this.pointerId) return;
+    this.dragX.set(event.clientX - this.startX);
+  }
+
+  onPointerUp(event: PointerEvent) {
+    if (!this.dragging() || event.pointerId !== this.pointerId) return;
+    const dx = this.dragX();
+    const viewport = event.currentTarget as HTMLElement;
+    this.dragging.set(false);
+    this.dragX.set(0);
+    this.pointerId = null;
+    // Release past ~20% of the viewport (or 80px, whichever is smaller)
+    if (Math.abs(dx) > Math.min(80, viewport.clientWidth * 0.2)) {
+      if (dx < 0) {
+        this.nextImage();
+      } else {
+        this.prevImage();
+      }
+    }
+  }
+
+  onPointerCancel() {
+    this.dragging.set(false);
+    this.dragX.set(0);
+    this.pointerId = null;
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -90,13 +137,11 @@ export class CarrouselComponent {
       this.nextImage();
     } else if (event.key === 'Tab') {
       // Minimal focus trap: cycle through the three dialog controls.
-      const focusable = [this.closeBtn()?.nativeElement].filter(
-        (el): el is HTMLButtonElement => !!el,
-      );
+      const close = this.closeBtn()?.nativeElement;
       const arrows = Array.from(
         document.querySelectorAll<HTMLButtonElement>('.modal-arrow'),
       );
-      const ring = [...focusable, ...arrows];
+      const ring = [...(close ? [close] : []), ...arrows];
       if (ring.length < 2) return;
       const first = ring[0];
       const last = ring[ring.length - 1];

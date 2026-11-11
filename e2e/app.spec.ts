@@ -285,7 +285,7 @@ test.describe('WLOP Landing Page', () => {
 
       test('should display image inside modal', async ({ page }) => {
         const modal = page.locator('[role="dialog"]');
-        const img = modal.locator('img');
+        const img = modal.locator('img').first();
         await expect(img).toBeAttached();
         await expect(img).toHaveAttribute('alt', /Gallery image/);
       });
@@ -528,8 +528,33 @@ test.describe('WLOP Landing Page', () => {
       await page.waitForTimeout(500);
 
       // Single responsive modal should appear
-      const modalImage = page.locator('[role="dialog"] .modal-full-image');
+      const modalImage = page
+        .locator('[role="dialog"] .modal-full-image')
+        .first();
       await expect(modalImage).toBeAttached();
+    });
+
+    test('should swipe to next image', async ({ page }) => {
+      await scrollIntoView(page, '#section-galeria');
+
+      await page.locator('.parallelogram-item').first().click();
+      await page.waitForTimeout(500);
+
+      // Drag the track left past the release threshold
+      const viewport = page.locator('.modal-viewport');
+      const box = await viewport.boundingBox();
+      const y = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width / 2, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 - 160, y, { steps: 8 });
+      await page.mouse.up();
+      await page.waitForTimeout(600);
+
+      // The active slide moved from 0 to 1
+      await expect(page.locator('.modal-track')).toHaveAttribute(
+        'data-index',
+        '1',
+      );
     });
 
     test('should close modal on escape', async ({ page }) => {
@@ -539,7 +564,7 @@ test.describe('WLOP Landing Page', () => {
       await page.waitForTimeout(500);
 
       await expect(
-        page.locator('[role="dialog"] .modal-full-image'),
+        page.locator('[role="dialog"] .modal-full-image').first(),
       ).toBeAttached();
 
       await page.keyboard.press('Escape');
