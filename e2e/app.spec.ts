@@ -205,7 +205,7 @@ test.describe('WLOP Landing Page', () => {
         'Un personaje enigmático',
       );
 
-      const bg = section.locator('.alice-bg');
+      const bg = section.locator('.character-bg');
       await expect(bg).toHaveCSS('background-image', /wlop-alice-bg/);
     });
 
@@ -214,12 +214,12 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#fiama');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Unico');
+      await expect(section.locator('h2')).toHaveText('Único');
       await expect(section.locator('p')).toContainText(
         'Un personaje que irradia fuerza',
       );
 
-      const bg = section.locator('.fiama-bg');
+      const bg = section.locator('.character-bg');
       await expect(bg).toHaveCSS('background-image', /wlop-fiama/);
     });
 
@@ -233,7 +233,7 @@ test.describe('WLOP Landing Page', () => {
         'Un personaje con una personalidad única',
       );
 
-      const bg = section.locator('.mica-bg');
+      const bg = section.locator('.character-bg');
       await expect(bg).toHaveCSS('background-image', /wlop-mica/);
     });
   });
@@ -506,7 +506,7 @@ test.describe('WLOP Landing Page', () => {
       await expect(page.locator('#alice h2')).toHaveText('Colores');
 
       await scrollIntoView(page, '#section-fiama');
-      await expect(page.locator('#fiama h2')).toHaveText('Unico');
+      await expect(page.locator('#fiama h2')).toHaveText('Único');
 
       await scrollIntoView(page, '#section-mica');
       await expect(page.locator('#mica h2')).toHaveText('Personalidad');

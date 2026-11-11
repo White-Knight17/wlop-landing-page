@@ -1,0 +1,40 @@
+<section class="relative min-h-screen w-full overflow-hidden flex items-end lg:items-center">
+  <!-- Full-bleed artwork -->
+  <div
+    class="character-bg absolute inset-0 bg-cover bg-center bg-no-repeat"
+    [style.backgroundImage]="'url(' + image() + ')'"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Readability overlays: flat tint + gradient toward the content side -->
+  <div class="absolute inset-0 bg-black/35" aria-hidden="true"></div>
+  <div
+    class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent lg:hidden"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="absolute inset-0 hidden lg:block from-black/60 via-black/10 to-transparent"
+    [class.bg-gradient-to-l]="align() === 'right'"
+    [class.bg-gradient-to-r]="align() === 'left'"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Content -->
+  <div
+    class="relative z-10 flex w-full items-end lg:items-center px-6 sm:px-10 lg:px-[max(3.5rem,6vw)] pb-16 lg:pb-0"
+    [class.lg:justify-end]="align() === 'right'"
+    [class.lg:justify-start]="align() === 'left'"
+  >
+    <div class="w-full max-w-md xl:max-w-[34rem]">
+      <span class="block w-12 h-px bg-gold/60 mb-6" aria-hidden="true"></span>
+      <h2
+        class="text-4xl sm:text-5xl xl:text-6xl 3xl:text-7xl font-display font-semibold text-gold mb-5"
+      >
+        {{ title() }}
+      </h2>
+      <p class="text-base sm:text-lg xl:text-xl font-light text-white/80 leading-relaxed">
+        {{ text() }}
+      </p>
+    </div>
+  </div>
+</section>
