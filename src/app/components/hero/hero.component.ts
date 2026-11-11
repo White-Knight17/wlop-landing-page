@@ -3,10 +3,9 @@ import {
   afterNextRender,
   signal,
   ElementRef,
-  ViewChild,
+  viewChild,
   OnDestroy,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 interface Particle {
   x: number;
@@ -19,13 +18,11 @@ interface Particle {
 
 @Component({
   selector: 'app-hero',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.css',
 })
 export class HeroComponent implements OnDestroy {
-  @ViewChild('particleCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
+  canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('particleCanvas');
 
   showText = signal(false);
   private ctx: CanvasRenderingContext2D | null = null;
@@ -33,18 +30,23 @@ export class HeroComponent implements OnDestroy {
   private animationId: number | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private boundResize: (() => void) | null = null;
+  private dpr = 1;
 
   constructor() {
     // afterNextRender runs ONLY in browser after Angular finishes rendering.
     // ViewChild refs (canvasRef) are guaranteed to be available by this point.
     afterNextRender(() => {
-      // Hero text fades in after 3s
+      // Hero text fades in quickly — a long delay hurts LCP and reads
+      // as a broken page. The artwork is the moment; type follows fast.
       setTimeout(() => {
         this.showText.set(true);
-      }, 3000);
+      }, 600);
 
-      // Particle system initialization
-      this.initParticles();
+      // Decorative particles: skip entirely when the user prefers
+      // reduced motion.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.initParticles();
+      }
     });
   }
 
@@ -58,21 +60,23 @@ export class HeroComponent implements OnDestroy {
   }
 
   private initParticles() {
-    this.canvas = this.canvasRef?.nativeElement;
+    this.canvas = this.canvasRef()?.nativeElement;
     if (!this.canvas) return;
 
     this.ctx = this.canvas.getContext('2d');
     if (!this.ctx) return;
 
+    // Render at device pixel ratio so particles stay crisp on
+    // high-density (retina/mobile) screens.
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.resizeCanvas();
     this.boundResize = () => this.resizeCanvas();
     window.addEventListener('resize', this.boundResize);
 
-    // Reduce particles on mobile
+    // Fewer particles on small screens
     const isMobile = window.innerWidth < 768;
     const particleCount = isMobile ? 30 : 80;
 
-    // Create particles
     for (let i = 0; i < particleCount; i++) {
       this.particles.push(this.createParticle());
     }
@@ -81,8 +85,8 @@ export class HeroComponent implements OnDestroy {
   }
 
   private createParticle(): Particle {
-    const w = this.canvas?.width ?? window.innerWidth;
-    const h = this.canvas?.height ?? window.innerHeight;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     const size = Math.random() * 2 + 0.5;
     return {
       x: Math.random() * w,
@@ -95,15 +99,18 @@ export class HeroComponent implements OnDestroy {
   }
 
   private resizeCanvas() {
-    if (!this.canvas) return;
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    if (!this.canvas || !this.ctx) return;
+    this.canvas.width = window.innerWidth * this.dpr;
+    this.canvas.height = window.innerHeight * this.dpr;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
   private animate() {
-    if (!this.ctx || !this.canvas) return;
+    if (!this.ctx) return;
 
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.ctx.clearRect(0, 0, w, h);
 
     this.particles.forEach((p) => {
       // Update position
@@ -111,8 +118,6 @@ export class HeroComponent implements OnDestroy {
       p.y += p.vy;
 
       // Wrap around edges
-      const w = this.canvas?.width ?? window.innerWidth;
-      const h = this.canvas?.height ?? window.innerHeight;
       if (p.x < 0) p.x = w;
       if (p.x > w) p.x = 0;
       if (p.y < 0) p.y = h;
@@ -129,7 +134,7 @@ export class HeroComponent implements OnDestroy {
         if (p === p2) return;
         const dx = p.x - p2.x;
         const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
+        const dist = Math.hypot(dx, dy);
         if (dist < 100) {
           this.ctx!.beginPath();
           this.ctx!.moveTo(p.x, p.y);

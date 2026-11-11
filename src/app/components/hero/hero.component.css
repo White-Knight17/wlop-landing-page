@@ -2,6 +2,16 @@
   background-size: cover;
 }
 
+/* One clean fade+rise reveal, no fullscreen blur repaints */
 .hero-content {
-  transition: all 1000ms ease-in-out;
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 900ms ease-out,
+    transform 900ms ease-out;
+}
+
+.hero-content.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
