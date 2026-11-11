@@ -151,9 +151,7 @@ export class App implements OnDestroy {
     const galeria = document.getElementById('section-galeria');
     if (galeria) {
       const title = galeria.querySelector('h2');
-      const desktopItems = galeria.querySelectorAll('.parallelogram-item');
-      const mobileItems = galeria.querySelectorAll('.gallery-item');
-      const items = [...desktopItems, ...mobileItems];
+      const items = galeria.querySelectorAll('.parallelogram-item');
 
       if (title) {
         gsap.from(title, {

@@ -1,64 +1,42 @@
 import {
   Component,
+  effect,
   signal,
   HostListener,
+  viewChild,
   ElementRef,
-  ViewChild,
-  AfterViewChecked,
-  afterNextRender,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
+/**
+ * Gallery: skewed thumbnails in a responsive grid (2 → 3 → 4 columns)
+ * and a single full-screen modal shared by every viewport size.
+ * Keyboard: Escape closes, ←/→ navigate, Tab cycles inside the dialog.
+ */
 @Component({
   selector: 'app-carrousel',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './carrousel.component.html',
   styleUrl: './carrousel.component.css',
 })
-export class CarrouselComponent implements AfterViewChecked {
-  @ViewChild('closeBtn') closeBtn?: ElementRef;
-
+export class CarrouselComponent {
   hoveredIndex = signal<number | null>(null);
   modalOpen = signal(false);
   modalImageIndex = signal(0);
-  isDesktop = signal(false);
   slideDirection = signal<'left' | 'right' | null>(null);
-  isImageVertical = signal(false);
   private previouslyFocused: HTMLElement | null = null;
 
-  images = [
-    'wlop-cr1.webp',
-    'wlop-cr2.webp',
-    'wlop-cr3.webp',
-    'wlop-cr4.webp',
-    'wlop-cr5.webp',
-    'wlop-cr6.webp',
-    'wlop-cr7.webp',
-    'wlop-cr8.webp',
-    'wlop-cr9.webp',
-    'wlop-cr10.webp',
-    'wlop-cr11.webp',
-    'wlop-cr12.webp',
-    'wlop-cr13.webp',
-    'wlop-cr14.webp',
-    'wlop-cr15.webp',
-    'wlop-cr16.webp',
-  ];
+  closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+
+  /** Gallery images are generated: assets/galeria/wlop-cr1..16.webp */
+  readonly images = Array.from({ length: 16 }, (_, i) => `wlop-cr${i + 1}.webp`);
 
   constructor() {
-    afterNextRender(() => {
-      this.checkScreenSize();
+    // Move focus into the dialog once it is rendered so keyboard
+    // users start inside it, instead of landing behind the overlay.
+    effect(() => {
+      if (this.modalOpen()) {
+        this.closeBtn()?.nativeElement.focus();
+      }
     });
-  }
-
-  @HostListener('window:resize')
-  onResize() {
-    this.checkScreenSize();
-  }
-
-  private checkScreenSize() {
-    this.isDesktop.set(window.innerWidth >= 1024);
   }
 
   onHover(index: number) {
@@ -73,7 +51,6 @@ export class CarrouselComponent implements AfterViewChecked {
     this.previouslyFocused = document.activeElement as HTMLElement;
     this.modalImageIndex.set(index);
     this.modalOpen.set(true);
-    this.checkImageOrientation();
   }
 
   closeModal() {
@@ -85,32 +62,11 @@ export class CarrouselComponent implements AfterViewChecked {
     }
   }
 
-  ngAfterViewChecked() {
-    // Focus trap: keep focus in modal when open
-    if (this.modalOpen() && this.closeBtn) {
-      // Modal is open, ensure focus stays within
-    }
-  }
-
-  onImageLoad(event: Event) {
-    const img = event.target as HTMLImageElement;
-    this.isImageVertical.set(img.naturalHeight > img.naturalWidth);
-  }
-
-  private checkImageOrientation() {
-    const img = new Image();
-    img.onload = () => {
-      this.isImageVertical.set(img.height > img.width);
-    };
-    img.src = 'assets/galeria/' + this.images[this.modalImageIndex()];
-  }
-
   prevImage() {
     if (this.slideDirection() !== null) return;
     this.slideDirection.set('left');
     const newIndex = this.modalImageIndex() - 1;
     this.modalImageIndex.set(newIndex < 0 ? this.images.length - 1 : newIndex);
-    setTimeout(() => this.checkImageOrientation(), 50);
     setTimeout(() => this.slideDirection.set(null), 400);
   }
 
@@ -119,7 +75,6 @@ export class CarrouselComponent implements AfterViewChecked {
     this.slideDirection.set('right');
     const newIndex = this.modalImageIndex() + 1;
     this.modalImageIndex.set(newIndex >= this.images.length ? 0 : newIndex);
-    setTimeout(() => this.checkImageOrientation(), 50);
     setTimeout(() => this.slideDirection.set(null), 400);
   }
 
@@ -133,6 +88,26 @@ export class CarrouselComponent implements AfterViewChecked {
       this.prevImage();
     } else if (event.key === 'ArrowRight') {
       this.nextImage();
+    } else if (event.key === 'Tab') {
+      // Minimal focus trap: cycle through the three dialog controls.
+      const focusable = [this.closeBtn()?.nativeElement].filter(
+        (el): el is HTMLButtonElement => !!el,
+      );
+      const arrows = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.modal-arrow'),
+      );
+      const ring = [...focusable, ...arrows];
+      if (ring.length < 2) return;
+      const first = ring[0];
+      const last = ring[ring.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   }
 }

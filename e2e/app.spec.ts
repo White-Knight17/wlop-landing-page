@@ -243,10 +243,10 @@ test.describe('WLOP Landing Page', () => {
   test.describe('Gallery Section', () => {
     test('should render gallery with heading', async ({ page }) => {
       await scrollIntoView(page, '#section-galeria');
-      // Use app-carrousel to disambiguate: both App wrapper and Carrousel have #section-galeria
-      const galeria = page.locator('app-carrousel #section-galeria');
+      // Unique section id owned by the App layout (no inner duplicate)
+      const galeria = page.locator('#section-galeria');
       await expect(galeria).toBeVisible();
-      await expect(galeria.locator('h2')).toHaveText('Galeria');
+      await expect(galeria.locator('h2')).toHaveText('Galería');
     });
 
     test('should display 16 parallelogram image items', async ({ page }) => {
@@ -513,41 +513,39 @@ test.describe('WLOP Landing Page', () => {
 
       // Gallery
       await scrollIntoView(page, '#section-galeria');
-      await expect(page.locator('#section-galeria h2')).toHaveText('Galeria');
+      await expect(page.locator('#section-galeria h2')).toHaveText('Galería');
 
       // Contact
       await scrollIntoView(page, '#section-contacto');
       await expect(page.locator('#contacto h2')).toHaveText('Contacto');
     });
 
-    test('should show mobile modal on gallery click', async ({ page }) => {
+    test('should show modal on gallery click', async ({ page }) => {
       await scrollIntoView(page, '#section-galeria');
 
       // Click the first gallery item
       await page.locator('.parallelogram-item').first().click();
       await page.waitForTimeout(500);
 
-      // Mobile modal (non-desktop) should appear
-      const mobileModal = page.locator('.modal-full-image-mobile');
-      await expect(mobileModal).toBeAttached();
+      // Single responsive modal should appear
+      const modalImage = page.locator('[role="dialog"] .modal-full-image');
+      await expect(modalImage).toBeAttached();
     });
 
-    test('should close mobile modal on escape', async ({ page }) => {
+    test('should close modal on escape', async ({ page }) => {
       await scrollIntoView(page, '#section-galeria');
 
       await page.locator('.parallelogram-item').first().click();
       await page.waitForTimeout(500);
 
       await expect(
-        page.locator('.modal-full-image-mobile'),
+        page.locator('[role="dialog"] .modal-full-image'),
       ).toBeAttached();
 
       await page.keyboard.press('Escape');
       await page.waitForTimeout(500);
 
-      await expect(
-        page.locator('.modal-full-image-mobile'),
-      ).not.toBeVisible();
+      await expect(page.locator('[role="dialog"]')).not.toBeVisible();
     });
   });
 
