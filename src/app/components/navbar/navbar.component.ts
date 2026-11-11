@@ -10,10 +10,11 @@ import { CommonModule } from '@angular/common';
 })
 export class NavbarComponent {
   scrolled = signal(false);
+  menuOpen = signal(false);
 
   menuItems = [
     { label: 'Arte', id: 'section-alice' },
-    { label: 'Galeria', id: 'section-galeria' },
+    { label: 'Galería', id: 'section-galeria' },
     { label: 'Contacto', id: 'section-contacto' },
   ];
 
@@ -22,7 +23,12 @@ export class NavbarComponent {
     this.scrolled.set(window.scrollY > 50);
   }
 
+  toggleMenu() {
+    this.menuOpen.update((open) => !open);
+  }
+
   scrollTo(id: string) {
+    this.menuOpen.set(false);
     const element = document.getElementById(id);
     if (element) {
       const offset = 80;

@@ -131,13 +131,13 @@ test.describe('WLOP Landing Page', () => {
 
     test('should have correct menu items', async ({ page }) => {
       const arte = page.locator('[role="menuitem"][aria-label="Arte"]');
-      const galeria = page.locator('[role="menuitem"][aria-label="Galeria"]');
+      const galeria = page.locator('[role="menuitem"][aria-label="Galería"]');
       const contacto = page.locator('[role="menuitem"][aria-label="Contacto"]');
 
       await expect(arte).toBeVisible();
       await expect(arte).toHaveText('Arte');
       await expect(galeria).toBeVisible();
-      await expect(galeria).toHaveText('Galeria');
+      await expect(galeria).toHaveText('Galería');
       await expect(contacto).toBeVisible();
       await expect(contacto).toHaveText('Contacto');
     });

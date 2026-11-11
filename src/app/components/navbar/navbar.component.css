@@ -1,56 +1,75 @@
-.navbar-container.scrolled {
-  box-shadow:
-    0 0 20px rgba(212, 175, 55, 0.2),
-    0 0 40px rgba(212, 175, 55, 0.1);
-  animation: golden-pulse 4s ease-in-out infinite;
+/* Top bar: transparent over the hero, hairline glass once scrolled.
+   Subtle on purpose — no glow, no pulse. */
+.navbar-bar {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+}
 
-  /* Glassmorphism effect */
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background-color: rgba(0, 0, 0, 0.85);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+.navbar-bar.scrolled {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: rgba(212, 175, 55, 0.15);
 }
 
 /* Fallback for browsers without backdrop-filter */
-@supports not (backdrop-filter: blur(12px)) {
-  .navbar-container.scrolled {
-    background-color: rgba(0, 0, 0, 0.95);
+@supports not (backdrop-filter: blur(10px)) {
+  .navbar-bar.scrolled {
+    background: rgba(0, 0, 0, 0.92);
   }
 }
 
-@keyframes golden-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 20px rgba(212, 175, 55, 0.3),
-      0 0 40px rgba(212, 175, 55, 0.1);
-  }
-  25% {
-    box-shadow:
-      0 0 30px rgba(212, 175, 55, 0.5),
-      0 0 60px rgba(212, 175, 55, 0.2);
-  }
-  50% {
-    box-shadow:
-      0 0 20px rgba(212, 175, 55, 0.3),
-      0 0 40px rgba(212, 175, 55, 0.1);
-  }
-  75% {
-    box-shadow:
-      0 0 30px rgba(212, 175, 55, 0.5),
-      0 0 60px rgba(212, 175, 55, 0.2);
-  }
+/* Inline links on desktop */
+.menu-item {
+  font-size: 0.8rem;
+  padding: 0.5rem 1.25rem;
 }
 
-.logo-brand {
-  overflow: hidden;
+.menu-item::after {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 0.15rem;
+  height: 1px;
+  background: var(--color-gold, #d4af37);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
 }
 
-.menu-item:hover .hover-bg {
-  opacity: 0.2;
+.menu-item:hover::after,
+.menu-item:focus-visible::after {
+  transform: scaleX(1);
 }
 
-/* Smooth transitions */
-.navbar-container {
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+/* Mobile: full-screen minimal overlay */
+@media (max-width: 639.98px) {
+  .navbar-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    background: rgba(0, 0, 0, 0.96);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .navbar-menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .menu-item {
+    font-size: 1.5rem;
+    padding: 0.5rem;
+  }
 }

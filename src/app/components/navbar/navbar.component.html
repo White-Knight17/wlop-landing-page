@@ -1,41 +1,61 @@
 <nav
-  class="fixed top-4 left-0 right-0 z-50 flex justify-center"
+  class="fixed top-0 left-0 right-0 z-50"
   role="navigation"
   aria-label="Navegación principal"
 >
+  <!-- Top bar: brand + hamburger (mobile) / brand + links (desktop) -->
   <div
-    class="flex items-center px-6 py-3 rounded-full transition-all duration-500 ease-in-out navbar-container"
-    [class.bg-black]="scrolled()"
-    [class.bg-transparent]="!scrolled()"
-    [class.scrolled]="scrolled()"
+    class="flex items-center justify-between px-5 sm:px-8 lg:px-12 h-16 transition-colors duration-500 navbar-bar"
+    [class.scrolled]="scrolled() || menuOpen()"
   >
-    <!-- Logo Brand - disappears on scroll down -->
-    <div
-      class="text-xl font-bold text-[#d4af37] transition-all duration-500 ease-in-out mr-6 logo-brand"
-      [class.opacity-0]="scrolled()"
-      [class.w-0]="scrolled()"
-      [class.opacity-100]="!scrolled()"
-      [class.w-auto]="!scrolled()"
+    <!-- Brand -->
+    <a
+      class="logo-brand font-display text-lg sm:text-xl text-gold tracking-[0.35em] cursor-pointer select-none transition-opacity duration-300"
+      (click)="scrollTo('section-hero')"
+      (keydown.enter)="scrollTo('section-hero')"
+      tabindex="0"
+      aria-label="WLOP — volver al inicio"
     >
       WLOP
-    </div>
+    </a>
 
-    <!-- Menu - centered in the rectangle -->
-    <div class="flex gap-2" role="menubar">
+    <!-- Hamburger (mobile only) -->
+    <button
+      type="button"
+      class="sm:hidden relative z-50 w-11 h-11 flex flex-col items-center justify-center gap-[5px]"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="main-menu"
+      aria-label="Abrir menú"
+      (click)="toggleMenu()"
+    >
+      <span
+        class="block w-6 h-px bg-gold transition-transform duration-300"
+        [class]="menuOpen() ? 'rotate-45 translate-y-[3px]' : ''"
+      ></span>
+      <span
+        class="block w-6 h-px bg-gold transition-transform duration-300"
+        [class]="menuOpen() ? '-rotate-45 -translate-y-[3px]' : ''"
+      ></span>
+    </button>
+
+    <!-- Menu: full-screen panel on mobile, inline row on desktop -->
+    <div
+      id="main-menu"
+      role="menubar"
+      class="navbar-menu flex"
+      [class.open]="menuOpen()"
+    >
       <a
-        *ngFor="let item of menuItems; let i = index"
+        *ngFor="let item of menuItems"
         (click)="scrollTo(item.id)"
         (keydown.enter)="scrollTo(item.id)"
-        (keydown.space)="scrollTo(item.id); $event.preventDefault()"
+        (keydown.space)="$event.preventDefault(); scrollTo(item.id)"
         role="menuitem"
         [attr.aria-label]="item.label"
         tabindex="0"
-        class="relative px-4 py-2 text-[#d4af37] hover:text-white focus:text-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:ring-offset-2 focus:ring-offset-black transition-all duration-300 cursor-pointer text-sm font-medium uppercase tracking-wider menu-item"
+        class="menu-item relative font-display text-gold cursor-pointer uppercase tracking-[0.25em] transition-colors duration-300 hover:text-white focus:text-white"
       >
-        <span class="relative z-10">{{ item.label }}</span>
-        <span
-          class="absolute inset-0 bg-[#d4af37] opacity-0 group-hover:opacity-20 focus:opacity-20 rounded-full transition-opacity duration-300"
-        ></span>
+        {{ item.label }}
       </a>
     </div>
   </div>
