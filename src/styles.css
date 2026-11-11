@@ -1,6 +1,23 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/* === DESIGN TOKENS (Tailwind 4 @theme) ===
+   Single source of truth for the visual language:
+   black canvas, gold accent, Cinzel display type, Inter body.
+   Content is capped around ~72rem so ultrawide monitors get
+   breathing room instead of stretched lines.
+*/
+@theme {
+  --color-gold: #d4af37;
+  --color-gold-bright: #ffd700;
+  --color-ink: #000000;
+  --color-ink-soft: #1a1a1a;
+
+  --font-display: 'Cinzel', 'Georgia', serif;
+  --font-body:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --breakpoint-3xl: 120rem;
+}
 
 /* === GLOBAL RESET & BASE STYLES ===
    These live in styles.css (NOT in a component CSS) because
@@ -33,6 +50,36 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display typography: Cinzel carries every heading on the page */
+h1,
+h2,
+h3 {
+  font-family: 'Cinzel', 'Georgia', serif;
+  letter-spacing: 0.08em;
+}
+
+::selection {
+  background-color: rgba(212, 175, 55, 0.85);
+  color: #000;
+}
+
+/* Minimal dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #000;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.35);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.6);
 }
 
 /* CSS Custom Properties for Accessibility */
