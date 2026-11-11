@@ -61,10 +61,11 @@
   }
 }
 
-/* Close button */
+/* Close button — below the fixed navbar: the dialog lives inside
+   main's stacking context, so it can never paint above it. */
 .modal-close-btn {
   position: fixed;
-  top: max(1rem, env(safe-area-inset-top));
+  top: 4.5rem;
   right: max(1rem, env(safe-area-inset-right));
   width: 44px;
   height: 44px;
