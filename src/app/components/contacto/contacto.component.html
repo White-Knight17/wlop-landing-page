@@ -1,4 +1,9 @@
-<section id="contacto" class="relative min-h-screen w-full overflow-hidden" aria-labelledby="contacto-title">
+<section
+  #contactRoot
+  id="contacto"
+  class="relative min-h-screen w-full overflow-hidden"
+  aria-labelledby="contacto-title"
+>
   <!-- Background Image -->
   <div
     class="absolute inset-0 bg-cover bg-center bg-no-repeat contacto-bg"
@@ -11,16 +16,20 @@
 
   <!-- Content -->
   <div class="relative z-10 mx-auto w-full max-w-5xl px-6 py-20 sm:px-10 lg:py-28">
-    <h2
-      id="contacto-title"
-      class="text-4xl md:text-5xl 3xl:text-6xl font-display font-semibold text-gold text-center mb-14"
-    >
-      Contacto
-    </h2>
+    <div class="contact-title-mask overflow-hidden">
+      <h2
+        id="contacto-title"
+        class="contact-title text-4xl md:text-5xl 3xl:text-6xl font-display font-semibold text-gold text-center"
+      >
+        Contacto
+      </h2>
+    </div>
 
     <div class="grid gap-10 md:grid-cols-2 lg:gap-16 items-start">
       <!-- Form -->
-      <div class="contacto-form rounded-xl border border-white/10 bg-black/50 p-7 sm:p-9">
+      <div
+        class="contact-form-panel contacto-form rounded-xl border border-white/10 bg-black/50 p-7 sm:p-9"
+      >
         <!-- Error messages container -->
         @if (errors.length > 0) {
           <div
@@ -45,8 +54,10 @@
               [(ngModel)]="formData.nombre"
               name="nombre"
               aria-required="true"
-              [attr.aria-invalid]="errors.some(e => e.field === 'nombre')"
-              [attr.aria-describedby]="errors.some(e => e.field === 'nombre') ? 'nombre-error' : null"
+              [attr.aria-invalid]="errors.some((e) => e.field === 'nombre')"
+              [attr.aria-describedby]="
+                errors.some((e) => e.field === 'nombre') ? 'nombre-error' : null
+              "
               class="form-input w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-white placeholder-white/40 outline-none transition-colors focus:border-gold"
               placeholder="Tu nombre"
               required
@@ -68,8 +79,8 @@
               [(ngModel)]="formData.mail"
               name="mail"
               aria-required="true"
-              [attr.aria-invalid]="errors.some(e => e.field === 'mail')"
-              [attr.aria-describedby]="errors.some(e => e.field === 'mail') ? 'mail-error' : null"
+              [attr.aria-invalid]="errors.some((e) => e.field === 'mail')"
+              [attr.aria-describedby]="errors.some((e) => e.field === 'mail') ? 'mail-error' : null"
               class="form-input w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-white placeholder-white/40 outline-none transition-colors focus:border-gold"
               placeholder="tu@email.com"
               required
@@ -91,8 +102,10 @@
               [(ngModel)]="formData.asunto"
               name="asunto"
               aria-required="true"
-              [attr.aria-invalid]="errors.some(e => e.field === 'asunto')"
-              [attr.aria-describedby]="errors.some(e => e.field === 'asunto') ? 'asunto-error' : null"
+              [attr.aria-invalid]="errors.some((e) => e.field === 'asunto')"
+              [attr.aria-describedby]="
+                errors.some((e) => e.field === 'asunto') ? 'asunto-error' : null
+              "
               class="form-input w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-white placeholder-white/40 outline-none transition-colors focus:border-gold"
               placeholder="Asunto de tu mensaje"
               required
@@ -114,7 +127,7 @@
       </div>
 
       <!-- Info -->
-      <div class="flex flex-col justify-center space-y-6 text-white md:pt-4">
+      <div class="contact-info flex flex-col justify-center space-y-6 text-white md:pt-4">
         <h3 class="text-2xl font-display font-semibold text-gold">¿Tienes alguna consulta?</h3>
         <p class="font-light leading-relaxed text-white/80">
           No dudes en contactarme para cualquier pregunta sobre mis trabajos, colaboraciones o

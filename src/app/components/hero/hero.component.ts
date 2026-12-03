@@ -1,11 +1,9 @@
-import {
-  Component,
-  afterNextRender,
-  signal,
-  ElementRef,
-  viewChild,
-  OnDestroy,
-} from '@angular/core';
+import { Component, afterNextRender, ElementRef, viewChild, OnDestroy } from '@angular/core';
+import { animate } from 'animejs/animation';
+import { createScope, type Scope } from 'animejs/scope';
+import { createTimeline } from 'animejs/timeline';
+import { set, stagger } from 'animejs/utils';
+import { MOTION, prefersReducedMotion } from '../../motion/motion';
 
 interface Particle {
   x: number;
@@ -23,40 +21,106 @@ interface Particle {
 })
 export class HeroComponent implements OnDestroy {
   canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('particleCanvas');
+  contentRef = viewChild<ElementRef<HTMLElement>>('heroContent');
+  backgroundRef = viewChild<ElementRef<HTMLElement>>('heroBg');
 
-  showText = signal(false);
+  private scope: Scope | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private particles: Particle[] = [];
-  private animationId: number | null = null;
+  private particleLoopId: number | null = null;
+  private particlesRunning = false;
+  private particlesObserver: IntersectionObserver | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private boundResize: (() => void) | null = null;
   private dpr = 1;
 
   constructor() {
-    // afterNextRender runs ONLY in browser after Angular finishes rendering.
-    // ViewChild refs (canvasRef) are guaranteed to be available by this point.
+    // afterNextRender runs ONLY in the browser, after Angular finishes
+    // rendering. ViewChild refs are available by this point.
     afterNextRender(() => {
-      // Hero text fades in quickly — a long delay hurts LCP and reads
-      // as a broken page. The artwork is the moment; type follows fast.
-      setTimeout(() => {
-        this.showText.set(true);
-      }, 600);
+      this.initIntro();
 
       // Decorative particles: skip entirely when the user prefers
       // reduced motion.
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!prefersReducedMotion()) {
         this.initParticles();
       }
     });
   }
 
   ngOnDestroy() {
-    if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
-    }
+    this.scope?.revert();
+    this.scope = null;
+    this.particlesRunning = false;
+    this.cancelParticleLoop();
+    this.particlesObserver?.disconnect();
+    this.particlesObserver = null;
     if (this.boundResize) {
       window.removeEventListener('resize', this.boundResize);
     }
+  }
+
+  /**
+   * The hero is the page's first impression: the title rises glyph by
+   * glyph, the gold rule draws itself, and the copy settles under it.
+   * Everything is transform/opacity, and reduced motion gets the final
+   * frame immediately.
+   */
+  private initIntro() {
+    const content = this.contentRef()?.nativeElement;
+    if (!content) return;
+
+    this.scope = createScope({
+      root: content,
+      defaults: { ease: MOTION.ease },
+      mediaQueries: {
+        reduce: '(prefers-reduced-motion: reduce)',
+      },
+    });
+
+    this.scope.add((self) => {
+      // The stage is hidden in CSS until we are ready to animate it, so
+      // the first paint never shows the unstyled layout.
+      set(content, { opacity: 1 });
+
+      if (self?.matches['reduce']) {
+        set('.hero-title, .hero-rule, .hero-copy', { opacity: 1, y: 0, scaleX: 1 });
+        return;
+      }
+
+      const chars = content.querySelectorAll<HTMLElement>('.hero-char');
+      if (!chars.length) return;
+
+      set(chars, { opacity: 0, y: '100%' });
+      set('.hero-rule', { opacity: 0, scaleX: 0 });
+      set('.hero-copy', { opacity: 0, y: 18 });
+
+      createTimeline({ defaults: { ease: MOTION.ease } })
+        .add(chars, {
+          y: ['100%', '0%'],
+          opacity: [0, 1],
+          duration: MOTION.duration.slow,
+          delay: stagger(MOTION.stagger.base),
+          ease: 'out(4)',
+        })
+        .add(
+          '.hero-rule',
+          { scaleX: [0, 1], opacity: [0, 1], duration: MOTION.duration.fast },
+          '-=520',
+        )
+        .add(
+          '.hero-copy',
+          { y: [24, 0], opacity: [0, 1], duration: MOTION.duration.base },
+          '<+=60',
+        );
+
+      // Slow background push-in gives the artwork depth without a
+      // repaint loop: one transform, then it rests.
+      const background = this.backgroundRef()?.nativeElement;
+      if (background) {
+        animate(background, { scale: [1.08, 1], duration: 1800, ease: 'out(2)' });
+      }
+    });
   }
 
   private initParticles() {
@@ -81,7 +145,23 @@ export class HeroComponent implements OnDestroy {
       this.particles.push(this.createParticle());
     }
 
-    this.animate();
+    this.particlesRunning = true;
+    this.startParticleLoop();
+
+    // The canvas is decorative: stop its rAF work once the hero scrolls
+    // away instead of burning frames for the rest of the page.
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.particlesObserver = new IntersectionObserver((entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        this.particlesRunning = visible;
+        if (visible) {
+          this.startParticleLoop();
+        } else {
+          this.cancelParticleLoop();
+        }
+      });
+      this.particlesObserver.observe(this.canvas);
+    }
   }
 
   private createParticle(): Particle {
@@ -105,8 +185,21 @@ export class HeroComponent implements OnDestroy {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  private animate() {
-    if (!this.ctx) return;
+  private startParticleLoop() {
+    if (this.particleLoopId !== null || !this.particlesRunning) return;
+    this.particleLoopId = requestAnimationFrame(() => this.renderParticles());
+  }
+
+  private cancelParticleLoop() {
+    if (this.particleLoopId !== null) {
+      cancelAnimationFrame(this.particleLoopId);
+      this.particleLoopId = null;
+    }
+  }
+
+  private renderParticles() {
+    this.particleLoopId = null;
+    if (!this.ctx || !this.particlesRunning) return;
 
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -145,6 +238,6 @@ export class HeroComponent implements OnDestroy {
       });
     });
 
-    this.animationId = requestAnimationFrame(() => this.animate());
+    this.particleLoopId = requestAnimationFrame(() => this.renderParticles());
   }
 }

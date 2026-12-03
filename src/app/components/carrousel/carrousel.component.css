@@ -1,3 +1,11 @@
+/* The mask clips the title's rise; padding keeps Cinzel descenders
+   intact once the reveal settles. */
+.gallery-title-mask {
+  overflow: hidden;
+  padding-bottom: 0.3rem;
+  margin-bottom: -0.3rem;
+}
+
 /* Skewed gallery thumbnail — the visual signature of the gallery.
    Kept, but with one quiet hairline border instead of stacked glows. */
 .parallelogram-item {

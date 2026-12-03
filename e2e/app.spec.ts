@@ -190,6 +190,15 @@ test.describe('WLOP Landing Page', () => {
       // After the delay, the text should be fully visible (opacity-100)
       await expect(content).toHaveCSS('opacity', '1');
     });
+
+    test('should expose WLOP as the accessible title', async ({ page }) => {
+      const title = page.locator('#hero h1');
+      await expect(title).toHaveAccessibleName('WLOP');
+      await expect(title.locator('.hero-char').first()).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+    });
   });
 
   /* ── 5. Character Sections ──────────────── */
@@ -571,6 +580,37 @@ test.describe('WLOP Landing Page', () => {
       await page.waitForTimeout(500);
 
       await expect(page.locator('[role="dialog"]')).not.toBeVisible();
+    });
+
+    test('hamburger should toggle its label and Escape should close the menu', async ({
+      page,
+    }) => {
+      const toggle = page.locator('button[aria-controls="main-menu"]');
+      await expect(toggle).toHaveAttribute('aria-label', 'Abrir menú');
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(toggle).toHaveAttribute('aria-label', 'Cerrar menú');
+
+      await page.keyboard.press('Escape');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toHaveAttribute('aria-label', 'Abrir menú');
+    });
+  });
+
+  /* ── 9b. Reduced motion ─────────────────── */
+
+  test.describe('Reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('should settle the hero and skip pinning', async ({ page }) => {
+      await expect(page.locator('#hero .hero-content')).toHaveCSS(
+        'opacity',
+        '1',
+      );
+
+      await scrollIntoView(page, '#section-alice');
+      await expect(page.locator('.pin-spacer')).toHaveCount(0);
     });
   });
 

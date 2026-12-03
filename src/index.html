@@ -12,6 +12,14 @@
     <meta name="theme-color" content="#d4af37" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://wlop.art/" />
+    <!-- No-JS fallback: the hero stage waits for the anime.js reveal. -->
+    <noscript>
+      <style>
+        .hero-content {
+          opacity: 1 !important;
+        }
+      </style>
+    </noscript>
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <!-- Preload LCP image: hero background -->
     <link rel="preload" as="image" href="assets/hero/wlop-hero.webp" fetchpriority="high" />

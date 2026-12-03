@@ -8,6 +8,7 @@
 
   <!-- Background Image -->
   <div
+    #heroBg
     class="absolute inset-0 bg-cover bg-center bg-no-repeat hero-bg"
     [style.backgroundImage]="'url(assets/hero/wlop-hero.webp)'"
     aria-hidden="true"
@@ -18,16 +19,22 @@
 
   <!-- Text Content -->
   <div
+    #heroContent
     class="relative z-10 flex flex-col items-center justify-center h-full text-center px-6 hero-content"
-    [class.is-visible]="showText()"
   >
     <h1
-      class="text-6xl sm:text-8xl 3xl:text-9xl font-bold text-gold mb-6 tracking-[0.15em]"
+      class="hero-title text-6xl sm:text-8xl 3xl:text-9xl font-bold text-gold mb-6 tracking-[0.15em]"
+      aria-label="WLOP"
     >
-      WLOP
+      <span class="hero-char" aria-hidden="true">W</span
+      ><span class="hero-char" aria-hidden="true">L</span
+      ><span class="hero-char" aria-hidden="true">O</span
+      ><span class="hero-char" aria-hidden="true">P</span>
     </h1>
-    <span class="block w-16 h-px bg-gold/70 mb-6" aria-hidden="true"></span>
-    <p class="text-lg sm:text-2xl 3xl:text-3xl font-light text-white/85 max-w-2xl leading-relaxed">
+    <span class="hero-rule block w-16 h-px bg-gold/70 mb-6" aria-hidden="true"></span>
+    <p
+      class="hero-copy text-lg sm:text-2xl 3xl:text-3xl font-light text-white/85 max-w-2xl leading-relaxed"
+    >
       Artista digital excepcional que da vida a personajes memorables a través de su estilo único y
       detallado.
     </p>

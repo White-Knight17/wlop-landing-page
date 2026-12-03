@@ -21,6 +21,10 @@ import { MicaComponent } from './components/mica/mica.component';
 import { CarrouselComponent } from './components/carrousel/carrousel.component';
 import { ContactoComponent } from './components/contacto/contacto.component';
 import { FooterComponent } from './components/footer/footer.component';
+import { prefersReducedMotion } from './motion/motion';
+
+/** Sections that stay pinned while their artwork is on screen. */
+const PINNED_SECTION_IDS = ['section-alice', 'section-fiama', 'section-mica'];
 
 @Component({
   selector: 'app-root',
@@ -68,10 +72,10 @@ import { FooterComponent } from './components/footer/footer.component';
 export class App implements OnDestroy {
   @ViewChildren('section') sections!: QueryList<ElementRef>;
   private lenis: Lenis | null = null;
-  private rafId: number | null = null;
+  private readonly lenisTicker = (time: number) => this.lenis?.raf(time * 1000);
 
   constructor(@Inject(DOCUMENT) private document: Document) {
-    // Schema.org structured data — browser-only, no SSR needed
+    // Schema.org structured data - browser-only, no SSR needed
     const script = this.document.createElement('script');
     script.type = 'application/ld+json';
     script.textContent = JSON.stringify({
@@ -83,21 +87,27 @@ export class App implements OnDestroy {
     this.document.head.appendChild(script);
 
     // afterNextRender runs ONLY in the browser, after Angular finishes
-    // rendering the component and its children. Perfect for GSAP + Lenis.
+    // rendering the component and its children.
     afterNextRender(() => {
+      // Reduced motion: native scroll, no pinning, no smooth scroll.
+      // Interface motion lives in each component and settles itself.
+      if (prefersReducedMotion()) return;
+
       gsap.registerPlugin(ScrollTrigger);
       this.initLenis();
-      // One RAF to let the DOM settle after hydration/render
-      requestAnimationFrame(() => {
-        this.setupAnimations();
-      });
+      requestAnimationFrame(() => this.setupPinning());
+
+      // Web fonts change scroll heights; re-measure once they are ready
+      // so pin start/end offsets stay accurate.
+      this.document.fonts?.ready.then(() => ScrollTrigger.refresh()).catch(() => undefined);
     });
   }
 
   ngOnDestroy() {
-    ScrollTrigger.getAll().forEach((st) => st.kill());
-    if (this.rafId) cancelAnimationFrame(this.rafId);
+    gsap.ticker.remove(this.lenisTicker);
+    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     this.lenis?.destroy();
+    this.lenis = null;
   }
 
   private initLenis() {
@@ -108,113 +118,29 @@ export class App implements OnDestroy {
       smoothWheel: true,
     });
 
-    // CRITICAL: Sync Lenis scroll with GSAP ScrollTrigger
-    // Without this, ScrollTrigger animations are desynchronized
+    // Keep ScrollTrigger in sync with Lenis' scroll position.
     this.lenis.on('scroll', ScrollTrigger.update);
 
-    // Use GSAP's ticker for optimal frame sync
-    gsap.ticker.add((time: number) => {
-      this.lenis?.raf(time * 1000);
-    });
-
-    // Also keep requestAnimationFrame as fallback for non-GSAP consumers
-    const raf = (time: number) => {
-      // Lenis RAF is driven by gsap.ticker, this is for components that
-      // depend on the Lenis RAF loop directly
-      this.rafId = requestAnimationFrame(raf);
-    };
-    this.rafId = requestAnimationFrame(raf);
+    // Drive Lenis from GSAP's ticker so both share one frame loop.
+    gsap.ticker.add(this.lenisTicker);
   }
 
-  private setupAnimations() {
-    // Refresh ScrollTrigger after Lenis is initialized
+  private setupPinning() {
     ScrollTrigger.refresh();
 
-    // PINNING en personajes
-    const pinnedIds = ['section-alice', 'section-fiama', 'section-mica'];
     this.sections.forEach((ref) => {
-      const section = ref.nativeElement;
-      if (pinnedIds.includes(section.id)) {
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top top',
-          end: '+=100%',
-          pin: true,
-          pinSpacing: false,
-          scrub: false,
-          markers: false, // set to true for debugging
-        });
-      }
+      const section = ref.nativeElement as HTMLElement;
+      if (!PINNED_SECTION_IDS.includes(section.id)) return;
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: '+=100%',
+        pin: true,
+        pinSpacing: false,
+        scrub: false,
+        markers: false,
+      });
     });
-
-    // GALERÍA animation
-    const galeria = document.getElementById('section-galeria');
-    if (galeria) {
-      const title = galeria.querySelector('h2');
-      const items = galeria.querySelectorAll('.parallelogram-item');
-
-      if (title) {
-        gsap.from(title, {
-          opacity: 0,
-          scale: 0.5,
-          duration: 1,
-          ease: 'back.out(1.7)',
-          scrollTrigger: {
-            trigger: galeria,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        });
-      }
-
-      if (items.length > 0) {
-        gsap.from(items, {
-          opacity: 0,
-          y: 50,
-          duration: 0.6,
-          stagger: 0.15,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: galeria,
-            start: 'top 70%',
-            toggleActions: 'play none none reverse',
-          },
-        });
-      }
-    }
-
-    // CONTACTO animation
-    const contacto = document.getElementById('section-contacto');
-    if (contacto) {
-      const ctitle = contacto.querySelector('h2');
-      const cform = contacto.querySelector('form');
-
-      if (ctitle) {
-        gsap.from(ctitle, {
-          opacity: 0,
-          y: -30,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: contacto,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        });
-      }
-      if (cform) {
-        gsap.from(cform, {
-          opacity: 0,
-          x: -30,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: contacto,
-            start: 'top 70%',
-            toggleActions: 'play none none reverse',
-          },
-        });
-      }
-    }
   }
 }

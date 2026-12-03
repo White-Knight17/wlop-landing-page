@@ -1,4 +1,4 @@
-<section class="relative min-h-screen w-full overflow-hidden flex items-end lg:items-center">
+<section #root class="relative min-h-screen w-full overflow-hidden flex items-end lg:items-center">
   <!-- Full-bleed artwork -->
   <div
     class="character-bg absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -26,13 +26,17 @@
     [class.lg:justify-start]="align() === 'left'"
   >
     <div class="w-full max-w-md xl:max-w-[34rem]">
-      <span class="block w-12 h-px bg-gold/60 mb-6" aria-hidden="true"></span>
-      <h2
-        class="text-4xl sm:text-5xl xl:text-6xl 3xl:text-7xl font-display font-semibold text-gold mb-5"
+      <span class="character-rule block w-12 h-px bg-gold/60 mb-6" aria-hidden="true"></span>
+      <div class="character-title-mask overflow-hidden">
+        <h2
+          class="character-title text-4xl sm:text-5xl xl:text-6xl 3xl:text-7xl font-display font-semibold text-gold"
+        >
+          {{ title() }}
+        </h2>
+      </div>
+      <p
+        class="character-copy text-base sm:text-lg xl:text-xl font-light text-white/80 leading-relaxed"
       >
-        {{ title() }}
-      </h2>
-      <p class="text-base sm:text-lg xl:text-xl font-light text-white/80 leading-relaxed">
         {{ text() }}
       </p>
     </div>

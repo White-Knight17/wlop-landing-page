@@ -1,5 +1,8 @@
 /* Top bar: transparent over the hero, hairline glass once scrolled.
-   Subtle on purpose — no glow, no pulse. */
+   Subtle on purpose — no glow, no pulse.
+   NOTE: when the mobile menu is open the scrolled class is removed on
+   purpose. `backdrop-filter` creates a containing block, which would
+   trap the fixed full-screen menu inside this 64px bar. */
 .navbar-bar {
   background: transparent;
   border-bottom: 1px solid transparent;
