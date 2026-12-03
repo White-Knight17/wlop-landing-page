@@ -4,22 +4,24 @@ Portfolio profesional para el artista digital WLOP, showcasing su trabajo con an
 
 ## 🛠️ Tecnologías
 
-| Tecnología               | Propósito                               |
-| ------------------------ | --------------------------------------- |
-| **Angular 21**           | Framework con Standalone Components     |
-| **TypeScript**           | Tipado estricto                         |
-| **GSAP + ScrollTrigger** | Animaciones avanzadas basadas en scroll |
-| **Lenis**                | Smooth scroll para experiencia fluida   |
-| **Font Awesome**         | Iconos (ArtStation)                     |
+| Tecnología               | Propósito                                 |
+| ------------------------ | ----------------------------------------- |
+| **Angular 21**           | Framework con Standalone Components       |
+| **TypeScript**           | Tipado estricto                           |
+| **anime.js 4**           | Motion de interfaz: hero, reveals, menú   |
+| **GSAP + ScrollTrigger** | Solo el pinning de secciones de personaje |
+| **Lenis**                | Smooth scroll para experiencia fluida     |
+| **Tailwind CSS 4**       | Estilos utilitarios y design tokens       |
 
 ## 🎯 Highlights del Proyecto
 
-### Animaciones GSAP Avanzadas
+### Motion con anime.js + GSAP
 
-- **Pinned Sections** — Alice, Fiama y Mica se fijan durante el scroll con transiciones fluidas
-- **Stagger Effects** — Las imágenes de la galería aparecen con delays escalonados
-- **ScrollTrigger** — Animaciones que se ejecutan al entrar en viewport
-- **Parallax** — Efecto de profundidad en el hero
+- **Hero reveal** — El título WLOP entra glifo por glifo, la línea dorada se dibuja y el texto se asienta; una sola timeline, sin repaints de layout
+- **Pinned Sections** — Alice, Fiama y Mica se fijan durante el scroll con GSAP ScrollTrigger
+- **Scroll reveals** — Galería, contacto y secciones de personaje entran con `onScroll()` + `stagger()` de anime.js
+- **Reduced motion** — Cada animación respeta `prefers-reduced-motion` y se resuelve en su estado final sin tween
+- **Mobile menu** — Los ítems del menú entran escalonados al abrir
 
 ### Smooth Scroll con Lenis
 
@@ -69,7 +71,8 @@ src/
 │   │   ├── hero/           # Partículas + blur
 │   │   ├── mica/           # Pinned section
 │   │   └── navbar/         # Navigation
-│   ├── app.ts              # GSAP + Lenis setup
+│   ├── motion/            # anime.js tokens + scroll-reveal helper
+│   ├── app.ts             # GSAP pinning + Lenis setup
 │   └── app.css             # Estilos globales
 ├── assets/                 # Imágenes WebP
 ├── index.html              # SEO meta tags
