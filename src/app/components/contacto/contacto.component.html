@@ -29,7 +29,19 @@
       <!-- Form -->
       <div
         class="contact-form-panel contacto-form rounded-xl border border-white/10 bg-black/50 p-7 sm:p-9"
+        data-nsd-interaction
       >
+        @if (submitted) {
+          <div
+            class="mb-5 rounded-md border border-gold/40 bg-gold/10 p-3 text-sm text-gold"
+            role="status"
+            aria-live="polite"
+          >
+            Gracias, {{ submittedName }}. El formulario quedó validado; esta demo no envía datos a
+            ningún servidor.
+          </div>
+        }
+
         <!-- Error messages container -->
         @if (errors.length > 0) {
           <div

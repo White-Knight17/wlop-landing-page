@@ -22,6 +22,8 @@ export class ContactoComponent implements OnDestroy {
   };
 
   errors: FormErrors[] = [];
+  submitted = false;
+  submittedName = '';
 
   private readonly rootRef = viewChild<ElementRef<HTMLElement>>('contactRoot');
   private scope: Scope | null = null;
@@ -91,6 +93,7 @@ export class ContactoComponent implements OnDestroy {
 
   onSubmit() {
     this.errors = [];
+    this.submitted = false;
 
     // Validate
     if (!this.formData.nombre.trim()) {
@@ -128,8 +131,10 @@ export class ContactoComponent implements OnDestroy {
       return;
     }
 
-    // Success - reset form
-    console.log('Form submitted:', this.formData);
+    // Valid: confirm to the visitor instead of silently clearing the
+    // form. This demo has no backend, so the copy says so.
+    this.submittedName = this.formData.nombre.trim();
+    this.submitted = true;
     this.formData = { nombre: '', mail: '', asunto: '' };
   }
 
