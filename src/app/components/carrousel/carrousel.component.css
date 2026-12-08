@@ -1,9 +1,18 @@
+/* The mask clips the title's rise; padding keeps Cinzel descenders
+   intact once the reveal settles. */
+.gallery-title-mask {
+  overflow: hidden;
+  padding-bottom: 0.3rem;
+  margin-bottom: -0.3rem;
+}
+
 /* Skewed gallery thumbnail — the visual signature of the gallery.
-   Kept, but with one quiet hairline border instead of stacked glows. */
+   Kept gentle (-6deg): a stronger skew pushed the corner of every tile
+   past the viewport and clipped the last column. */
 .parallelogram-item {
   position: relative;
   aspect-ratio: 3 / 4;
-  transform: skewX(-15deg);
+  transform: skewX(-6deg);
   transition:
     border-color 0.4s ease,
     transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -31,12 +40,29 @@
 .parallelogram-item.active,
 .parallelogram-item:focus-visible {
   border-color: rgba(212, 175, 55, 0.6);
-  transform: skewX(-15deg) scale(1.06);
+  transform: skewX(-6deg) scale(1.04);
 }
 
 .parallelogram-item:hover .parallelogram-content img,
 .parallelogram-item.active .parallelogram-content img {
   transform: skewX(0deg) scale(1.15);
+}
+
+/* Phones: drop the skew entirely. At 2 columns a -6deg tilt still
+   overflows its cell and clips against the viewport edge. */
+@media (max-width: 767.98px) {
+  .parallelogram-item,
+  .parallelogram-item:hover,
+  .parallelogram-item.active,
+  .parallelogram-item:focus-visible {
+    transform: scale(1);
+  }
+
+  .parallelogram-item:hover,
+  .parallelogram-item.active,
+  .parallelogram-item:focus-visible {
+    transform: scale(1.03);
+  }
 }
 
 /* Modal overlay */

@@ -2,16 +2,18 @@
   background-size: cover;
 }
 
-/* One clean fade+rise reveal, no fullscreen blur repaints */
+/* The stage stays hidden until anime.js takes over the reveal, so the
+   first paint never flashes the unanimated layout. */
 .hero-content {
   opacity: 0;
-  transform: translateY(1.25rem);
-  transition:
-    opacity 900ms ease-out,
-    transform 900ms ease-out;
 }
 
-.hero-content.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.hero-char {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content {
+    opacity: 1;
+  }
 }

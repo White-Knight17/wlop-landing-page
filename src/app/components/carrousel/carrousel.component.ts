@@ -1,11 +1,19 @@
 import {
   Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  afterNextRender,
   effect,
   signal,
-  HostListener,
   viewChild,
-  ElementRef,
 } from '@angular/core';
+import { animate } from 'animejs/animation';
+import { onScroll } from 'animejs/events';
+import { createScope, type Scope } from 'animejs/scope';
+import { createTimeline } from 'animejs/timeline';
+import { set } from 'animejs/utils';
+import { MOTION, prefersReducedMotion, scrollReveal } from '../../motion/motion';
 
 /**
  * Gallery: skewed thumbnails in a responsive grid (2 → 3 → 4 columns)
@@ -23,7 +31,7 @@ import {
   templateUrl: './carrousel.component.html',
   styleUrl: './carrousel.component.css',
 })
-export class CarrouselComponent {
+export class CarrouselComponent implements OnDestroy {
   hoveredIndex = signal<number | null>(null);
   modalOpen = signal(false);
   modalImageIndex = signal(0);
@@ -32,8 +40,11 @@ export class CarrouselComponent {
   private pointerId: number | null = null;
   private startX = 0;
   private previouslyFocused: HTMLElement | null = null;
+  private readonly galleryRoot = viewChild<ElementRef<HTMLElement>>('galleryRoot');
+  private scope: Scope | null = null;
 
   closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+  modalViewport = viewChild<ElementRef<HTMLElement>>('modalViewport');
 
   /** Gallery images are generated: assets/galeria/wlop-cr1..16.webp */
   readonly images = Array.from({ length: 16 }, (_, i) => `wlop-cr${i + 1}.webp`);
@@ -44,8 +55,98 @@ export class CarrouselComponent {
     effect(() => {
       if (this.modalOpen()) {
         this.closeBtn()?.nativeElement.focus();
+        this.animateModalIn();
       }
     });
+
+    afterNextRender(() => this.initReveal());
+  }
+
+  ngOnDestroy() {
+    this.scope?.revert();
+    this.scope = null;
+  }
+
+  /**
+   * Gallery entrance: the title rises out of its mask while the skewed
+   * thumbnails settle in a short wave. The skew lives on the item, so
+   * the reveal animates the inner content and never fights the hover
+   * transform.
+   */
+  private initReveal() {
+    const root = this.galleryRoot()?.nativeElement;
+    if (!root) return;
+
+    this.scope = createScope({
+      root,
+      defaults: { ease: MOTION.ease },
+      mediaQueries: {
+        reduce: '(prefers-reduced-motion: reduce)',
+      },
+    });
+
+    this.scope.add((self) => {
+      const title = root.querySelector<HTMLElement>('.gallery-title');
+      const grid = root.querySelector<HTMLElement>('.gallery-grid');
+      const tiles = root.querySelectorAll<HTMLElement>('.parallelogram-content');
+      if (!title || !grid) return;
+
+      if (self?.matches['reduce']) {
+        set([title, ...tiles], { opacity: 1, y: 0 });
+        return;
+      }
+
+      set(title, { y: '110%' });
+
+      createTimeline({
+        defaults: { ease: MOTION.ease },
+        autoplay: onScroll({
+          target: title.closest<HTMLElement>('.gallery-title-mask') ?? title,
+          enter: '85% top',
+          leave: 'top bottom',
+          repeat: true,
+          sync: false,
+          onEnter: (observer) => observer.linked.restart(),
+          onLeave: (observer) => observer.linked.pause(),
+        }),
+      }).add(title, { y: ['110%', '0%'], duration: 820 });
+
+      scrollReveal(tiles, {
+        trigger: grid,
+        y: 34,
+        staggerMs: MOTION.stagger.tight,
+        duration: 600,
+        delayMs: 60,
+        enter: '85% top',
+      });
+    });
+  }
+
+  /**
+   * Lightbox entrance: the dialog's viewport settles a couple of pixels
+   * forward while the CSS overlay fades, so the open feels physical
+   * without animating the whole track.
+   */
+  private animateModalIn() {
+    if (prefersReducedMotion()) return;
+
+    const viewport = this.modalViewport()?.nativeElement;
+    if (!viewport) return;
+
+    set(viewport, { opacity: 0, scale: 0.97 });
+    const run = () =>
+      animate(viewport, {
+        opacity: [0, 1],
+        scale: [0.97, 1],
+        duration: MOTION.duration.fast,
+        ease: MOTION.ease,
+      });
+
+    if (this.scope) {
+      this.scope.execute(run);
+    } else {
+      run();
+    }
   }
 
   onHover(index: number) {
@@ -138,9 +239,7 @@ export class CarrouselComponent {
     } else if (event.key === 'Tab') {
       // Minimal focus trap: cycle through the three dialog controls.
       const close = this.closeBtn()?.nativeElement;
-      const arrows = Array.from(
-        document.querySelectorAll<HTMLButtonElement>('.modal-arrow'),
-      );
+      const arrows = Array.from(document.querySelectorAll<HTMLButtonElement>('.modal-arrow'));
       const ring = [...(close ? [close] : []), ...arrows];
       if (ring.length < 2) return;
       const first = ring[0];

@@ -163,7 +163,7 @@ test.describe('WLOP Landing Page', () => {
     });
 
     test('should have subtitle', async ({ page }) => {
-      const subtitle = page.locator('#hero p');
+      const subtitle = page.locator('#hero .hero-copy');
       await expect(subtitle).toContainText('Artista digital excepcional');
     });
 
@@ -190,6 +190,15 @@ test.describe('WLOP Landing Page', () => {
       // After the delay, the text should be fully visible (opacity-100)
       await expect(content).toHaveCSS('opacity', '1');
     });
+
+    test('should expose WLOP as the accessible title', async ({ page }) => {
+      const title = page.locator('#hero h1');
+      await expect(title).toHaveAccessibleName('WLOP');
+      await expect(title.locator('.hero-char').first()).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+    });
   });
 
   /* ── 5. Character Sections ──────────────── */
@@ -200,7 +209,7 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#alice');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Colores');
+      await expect(section.locator('h2')).toHaveText('Alice');
       await expect(section.locator('p')).toContainText(
         'Un personaje enigmático',
       );
@@ -214,7 +223,7 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#fiama');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Único');
+      await expect(section.locator('h2')).toHaveText('Fiama');
       await expect(section.locator('p')).toContainText(
         'Un personaje que irradia fuerza',
       );
@@ -228,7 +237,7 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#mica');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Personalidad');
+      await expect(section.locator('h2')).toHaveText('Mica');
       await expect(section.locator('p')).toContainText(
         'Un personaje con una personalidad única',
       );
@@ -503,13 +512,13 @@ test.describe('WLOP Landing Page', () => {
 
       // Character sections
       await scrollIntoView(page, '#section-alice');
-      await expect(page.locator('#alice h2')).toHaveText('Colores');
+      await expect(page.locator('#alice h2')).toHaveText('Alice');
 
       await scrollIntoView(page, '#section-fiama');
-      await expect(page.locator('#fiama h2')).toHaveText('Único');
+      await expect(page.locator('#fiama h2')).toHaveText('Fiama');
 
       await scrollIntoView(page, '#section-mica');
-      await expect(page.locator('#mica h2')).toHaveText('Personalidad');
+      await expect(page.locator('#mica h2')).toHaveText('Mica');
 
       // Gallery
       await scrollIntoView(page, '#section-galeria');
@@ -571,6 +580,37 @@ test.describe('WLOP Landing Page', () => {
       await page.waitForTimeout(500);
 
       await expect(page.locator('[role="dialog"]')).not.toBeVisible();
+    });
+
+    test('hamburger should toggle its label and Escape should close the menu', async ({
+      page,
+    }) => {
+      const toggle = page.locator('button[aria-controls="main-menu"]');
+      await expect(toggle).toHaveAttribute('aria-label', 'Abrir menú');
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(toggle).toHaveAttribute('aria-label', 'Cerrar menú');
+
+      await page.keyboard.press('Escape');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toHaveAttribute('aria-label', 'Abrir menú');
+    });
+  });
+
+  /* ── 9b. Reduced motion ─────────────────── */
+
+  test.describe('Reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('should settle the hero and skip pinning', async ({ page }) => {
+      await expect(page.locator('#hero .hero-content')).toHaveCSS(
+        'opacity',
+        '1',
+      );
+
+      await scrollIntoView(page, '#section-alice');
+      await expect(page.locator('.pin-spacer')).toHaveCount(0);
     });
   });
 

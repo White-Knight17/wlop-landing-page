@@ -1,16 +1,23 @@
-<section class="relative bg-black overflow-hidden flex flex-col py-16 sm:py-20">
+<section #galleryRoot class="relative bg-black overflow-hidden flex flex-col py-16 sm:py-20">
   <!-- Title -->
   <div class="pb-10 flex justify-center">
-    <h2
-      class="text-4xl md:text-5xl 3xl:text-6xl font-display font-semibold text-gold tracking-wider"
-    >
-      Galería
-    </h2>
+    <div class="gallery-title-mask overflow-hidden">
+      <h2
+        class="gallery-title text-4xl md:text-5xl 3xl:text-6xl font-display font-semibold text-gold tracking-wider"
+      >
+        Galería
+      </h2>
+    </div>
   </div>
 
-  <!-- Grid: skewed thumbnails, 2 → 3 → 4 columns -->
-  <div class="flex flex-1 items-center justify-center px-4 sm:px-8">
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-6xl">
+  <!-- Grid: subtly skewed thumbnails, 2 → 3 → 4 columns.
+       Horizontal padding leaves room for the tile corners so the last
+       column never clips against the viewport. -->
+  <div class="flex flex-1 items-center justify-center px-5 sm:px-10 lg:px-12">
+    <div
+      class="gallery-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-6xl"
+      data-nsd-interaction
+    >
       @for (image of images; track image; let i = $index) {
         <div
           class="parallelogram-item cursor-pointer"
@@ -61,6 +68,7 @@
         ‹
       </button>
       <div
+        #modalViewport
         class="modal-viewport"
         (click)="$event.stopPropagation()"
         (pointerdown)="onPointerDown($event)"

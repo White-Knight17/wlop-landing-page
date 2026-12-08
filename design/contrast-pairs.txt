@@ -1,0 +1,13 @@
+#! design/contrast-pairs.txt — one "fg bg label" per line.
+#! Run: python3 scripts/contrast.py --pairs design/contrast-pairs.txt
+#! Backgrounds for on-image pairs are the measured worst-case composited pixels.
+#! dark surface
+#ffffff #000000 text.primary on surface.base (hero copy over scrim)
+#d4af37 #000000 action.primary on surface.base (gold on black)
+#ffd700 #000000 action.primary.hover on surface.base
+#ffffff #1a1a1a text.primary on surface.raised
+#ffffff #5a5353 text.primary.80 on alice-scrim (measured worst case, 5.54:1)
+#! Character plate H2 is 60px semibold (WCAG large text, 3:1 floor): #d4af37 on the
+#! measured worst-case scrim #585453 = 3.56:1, verified separately; not in this
+#! auto-check because --pairs applies the normal-text 4.5:1 threshold to every line.
+#000000 #d4af37 button.label on action.primary

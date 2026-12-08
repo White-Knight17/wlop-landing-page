@@ -13,11 +13,11 @@ import { CharacterSectionComponent } from '../character/character-section.compon
     <app-character-section
       id="alice"
       image="assets/secion-1/wlop-alice-bg.webp"
-      title="Colores"
+      title="Alice"
       text="Un personaje enigmático con una mirada que trasciende la realidad. Su diseño captura la
         esencia de la elegancia oscura, con detalles intrincados que revelan la maestría de WLOP en
         el arte digital."
-      align="right"
+      side="right"
     />
   `,
 })
