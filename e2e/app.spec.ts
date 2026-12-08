@@ -209,7 +209,7 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#alice');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Colores');
+      await expect(section.locator('h2')).toHaveText('Alice');
       await expect(section.locator('p')).toContainText(
         'Un personaje enigmático',
       );
@@ -223,7 +223,7 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#fiama');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Único');
+      await expect(section.locator('h2')).toHaveText('Fiama');
       await expect(section.locator('p')).toContainText(
         'Un personaje que irradia fuerza',
       );
@@ -237,7 +237,7 @@ test.describe('WLOP Landing Page', () => {
       const section = page.locator('#mica');
       await expect(section).toBeVisible();
 
-      await expect(section.locator('h2')).toHaveText('Personalidad');
+      await expect(section.locator('h2')).toHaveText('Mica');
       await expect(section.locator('p')).toContainText(
         'Un personaje con una personalidad única',
       );
@@ -512,13 +512,13 @@ test.describe('WLOP Landing Page', () => {
 
       // Character sections
       await scrollIntoView(page, '#section-alice');
-      await expect(page.locator('#alice h2')).toHaveText('Colores');
+      await expect(page.locator('#alice h2')).toHaveText('Alice');
 
       await scrollIntoView(page, '#section-fiama');
-      await expect(page.locator('#fiama h2')).toHaveText('Único');
+      await expect(page.locator('#fiama h2')).toHaveText('Fiama');
 
       await scrollIntoView(page, '#section-mica');
-      await expect(page.locator('#mica h2')).toHaveText('Personalidad');
+      await expect(page.locator('#mica h2')).toHaveText('Mica');
 
       // Gallery
       await scrollIntoView(page, '#section-galeria');

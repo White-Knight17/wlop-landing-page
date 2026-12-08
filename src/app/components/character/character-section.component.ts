@@ -31,8 +31,10 @@ export class CharacterSectionComponent implements OnDestroy {
   title = input.required<string>();
   /** Short descriptive paragraph. */
   text = input.required<string>();
-  /** Which side the content block sits on for lg+ screens. */
-  align = input<'left' | 'right'>('left');
+  /** Which side the content block sits on for lg+ screens. Renamed from
+      `align`: a static `align` attribute on the host triggers the legacy
+      HTML presentational hint and silently right-aligns every descendant. */
+  side = input<'left' | 'right'>('left');
 
   private readonly rootRef = viewChild<ElementRef<HTMLElement>>('root');
   private scope: Scope | null = null;

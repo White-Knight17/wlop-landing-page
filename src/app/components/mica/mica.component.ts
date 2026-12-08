@@ -12,11 +12,11 @@ import { CharacterSectionComponent } from '../character/character-section.compon
     <app-character-section
       id="mica"
       image="assets/secion-03/wlop-mica.webp"
-      title="Personalidad"
+      title="Mica"
       text="Un personaje con una personalidad única y cautivadora. Su diseño refleja la habilidad de
         WLOP para crear conexiones emocionales a través del arte, con expresiones que cuentan
         historias y detalles que invitan a la exploración."
-      align="right"
+      side="right"
     />
   `,
 })
