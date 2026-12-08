@@ -84,25 +84,39 @@ export class HeroComponent implements OnDestroy {
       set(content, { opacity: 1 });
 
       if (self?.matches['reduce']) {
-        set('.hero-title, .hero-rule, .hero-copy', { opacity: 1, y: 0, scaleX: 1 });
+        set('.hero-eyebrow, .hero-title, .hero-rule, .hero-copy', {
+          opacity: 1,
+          y: 0,
+          scaleX: 1,
+        });
         return;
       }
 
       const chars = content.querySelectorAll<HTMLElement>('.hero-char');
       if (!chars.length) return;
 
+      set('.hero-eyebrow', { opacity: 0, y: 12 });
       set(chars, { opacity: 0, y: '100%' });
       set('.hero-rule', { opacity: 0, scaleX: 0 });
       set('.hero-copy', { opacity: 0, y: 18 });
 
       createTimeline({ defaults: { ease: MOTION.ease } })
-        .add(chars, {
-          y: ['100%', '0%'],
+        .add('.hero-eyebrow', {
+          y: [12, 0],
           opacity: [0, 1],
-          duration: MOTION.duration.slow,
-          delay: stagger(MOTION.stagger.base),
-          ease: 'out(4)',
+          duration: MOTION.duration.fast,
         })
+        .add(
+          chars,
+          {
+            y: ['100%', '0%'],
+            opacity: [0, 1],
+            duration: MOTION.duration.slow,
+            delay: stagger(MOTION.stagger.base),
+            ease: 'out(4)',
+          },
+          '-=220',
+        )
         .add(
           '.hero-rule',
           { scaleX: [0, 1], opacity: [0, 1], duration: MOTION.duration.fast },

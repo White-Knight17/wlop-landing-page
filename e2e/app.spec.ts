@@ -163,7 +163,7 @@ test.describe('WLOP Landing Page', () => {
     });
 
     test('should have subtitle', async ({ page }) => {
-      const subtitle = page.locator('#hero p');
+      const subtitle = page.locator('#hero .hero-copy');
       await expect(subtitle).toContainText('Artista digital excepcional');
     });
 
