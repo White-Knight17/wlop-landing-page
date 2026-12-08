@@ -10,10 +10,13 @@
     </div>
   </div>
 
-  <!-- Grid: skewed thumbnails, 2 → 3 → 4 columns -->
-  <div class="flex flex-1 items-center justify-center px-4 sm:px-8">
+  <!-- Grid: subtly skewed thumbnails, 2 → 3 → 4 columns.
+       Horizontal padding leaves room for the tile corners so the last
+       column never clips against the viewport. -->
+  <div class="flex flex-1 items-center justify-center px-5 sm:px-10 lg:px-12">
     <div
       class="gallery-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-6xl"
+      data-nsd-interaction
     >
       @for (image of images; track image; let i = $index) {
         <div
